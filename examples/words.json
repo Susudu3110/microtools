@@ -1,0 +1,16 @@
+[
+  { "word": "Your", "start": 0.0, "end": 0.25 },
+  { "word": "brain", "start": 0.28, "end": 0.6 },
+  { "word": "uses", "start": 0.62, "end": 0.85 },
+  { "word": "about", "start": 0.88, "end": 1.15 },
+  { "word": "twenty", "start": 1.18, "end": 1.5 },
+  { "word": "watts", "start": 1.52, "end": 1.85 },
+  { "word": "of", "start": 1.88, "end": 2.0 },
+  { "word": "power.", "start": 2.02, "end": 2.4 },
+  { "word": "That's", "start": 2.9, "end": 3.2 },
+  { "word": "less", "start": 3.22, "end": 3.45 },
+  { "word": "than", "start": 3.48, "end": 3.65 },
+  { "word": "a", "start": 3.67, "end": 3.75 },
+  { "word": "light", "start": 3.78, "end": 4.1 },
+  { "word": "bulb.", "start": 4.12, "end": 4.5 }
+]

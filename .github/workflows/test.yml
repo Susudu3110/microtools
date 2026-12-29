@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Ensure ffmpeg
+        run: ffmpeg -version >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Run tests
+        run: npm test
+      - name: Smoke-test CLI entry points
+        run: |
+          node bin/microtools.js list
+          for t in srtkit words2caps contactsheet loudnorm stripmeta cropfit envdoc todo2issue contrast deadair safezone chapters; do
+            node "bin/$t.js" --help >/dev/null
+          done

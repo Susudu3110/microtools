@@ -1,0 +1,53 @@
+{
+  "name": "microtools-cli",
+  "version": "0.1.0",
+  "description": "Tiny, zero-dependency CLI tools for video creators and developers: captions, contact sheets, loudness, safe zones, env docs, TODO reports, and more.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "microtools": "./bin/microtools.js",
+    "srtkit": "./bin/srtkit.js",
+    "words2caps": "./bin/words2caps.js",
+    "contactsheet": "./bin/contactsheet.js",
+    "loudnorm": "./bin/loudnorm.js",
+    "stripmeta": "./bin/stripmeta.js",
+    "cropfit": "./bin/cropfit.js",
+    "envdoc": "./bin/envdoc.js",
+    "todo2issue": "./bin/todo2issue.js",
+    "contrast": "./bin/contrast.js",
+    "deadair": "./bin/deadair.js",
+    "safezone": "./bin/safezone.js",
+    "chapters": "./bin/chapters.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "keywords": [
+    "cli",
+    "video",
+    "subtitles",
+    "srt",
+    "shorts",
+    "ffmpeg",
+    "captions",
+    "creator-tools",
+    "developer-tools"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Susudu3110/microtools.git"
+  },
+  "homepage": "https://github.com/Susudu3110/microtools#readme",
+  "bugs": {
+    "url": "https://github.com/Susudu3110/microtools/issues"
+  }
+}
