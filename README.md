@@ -29,7 +29,7 @@ No npm? Clone the repo and run `node bin/<tool>.js` directly — every tool is p
 | [`safezone`](#safezone) | Generate SVG overlays for Shorts/TikTok/Reels UI safe zones | — |
 | [`chapters`](#chapters) | Generate valid YouTube chapters from SRT/VTT/word timings | — |
 
-Run any tool with `--help` for the full option list.
+Run any tool with `--help` for the full option list. See [docs/RECIPES.md](docs/RECIPES.md) for end-to-end creator and CI workflows.
 
 ## srtkit
 
