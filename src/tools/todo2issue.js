@@ -88,6 +88,44 @@ export function issueFor(item) {
   };
 }
 
+export function filterNewItems(items, existingTitles) {
+  const seen = new Set(existingTitles);
+  return items.filter((item) => {
+    const { title } = issueFor(item);
+    if (seen.has(title)) return false;
+    seen.add(title);
+    return true;
+  });
+}
+
+// Ask for titles only. Search tokenizes filenames and punctuation, and the
+// default issue list stops at 30; either can miss an exact match.
+function issueTitles(repo, exec) {
+  const [owner, name, extra] = repo.split('/');
+  if (!owner || !name || extra !== undefined) fail('--repo must be owner/repo');
+  const query = `query($owner: String!, $name: String!, $endCursor: String) {
+    repository(owner: $owner, name: $name) {
+      issues(first: 100, after: $endCursor, states: [OPEN, CLOSED]) {
+        nodes { title }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }`;
+  const result = exec('gh', ['api', 'graphql', '--paginate', '--slurp',
+    '-f', `owner=${owner}`, '-f', `name=${name}`, '-f', `query=${query}`]);
+  const pages = JSON.parse(result.stdout);
+  if (!Array.isArray(pages) || !pages.length) fail('Could not read existing issues.');
+  return pages.flatMap((page, index) => {
+    const issues = page?.data?.repository?.issues;
+    const nodes = issues?.nodes;
+    if (page?.errors || issues?.pageInfo?.hasNextPage !== (index < pages.length - 1) ||
+        !Array.isArray(nodes) || nodes.some((n) => typeof n?.title !== 'string')) {
+      fail('Could not read existing issues.');
+    }
+    return nodes.map((n) => n.title);
+  });
+}
+
 function shellQuote(s) {
   return `'${String(s).replace(/'/g, `'\\''`)}'`;
 }
@@ -105,12 +143,13 @@ Options:
   --create --repo <owner/repo>   create GitHub issues via the gh CLI
   --label <name>       label to attach to created issues
   --yes                actually create issues (without it, --create only prints commands)
+  --force              allow duplicate titles with --create --yes
   --limit <n>          cap the number of items considered (default 0 = all)
 
 Scans code and markdown files, skipping node_modules/.git/build folders.`;
 }
 
-export async function main(argv) {
+export async function main(argv, exec = run) {
   if (!argv.length || argv[0] === '--help' || argv[0] === '-h' || argv[0] === 'help') {
     console.log(help());
     return;
@@ -125,12 +164,15 @@ export async function main(argv) {
   if (args.create) {
     if (!args.repo || args.repo === true) fail('--create requires --repo <owner/repo>');
     if (args.yes && !args['no-verify-gh']) {
-      run('gh', ['--version'], { allowFail: false });
+      exec('gh', ['--version'], { allowFail: false });
     }
     const only = args.only ? String(args.only).split(',').map((s) => s.trim().toUpperCase()) : null;
     const selected = only ? items.filter((it) => only.includes(it.tag)) : items;
+    const pending = args.yes && args.force !== true && selected.length
+      ? filterNewItems(selected, issueTitles(String(args.repo), exec))
+      : selected;
     let created = 0;
-    for (const it of selected) {
+    for (const it of pending) {
       const { title, body } = issueFor(it);
       const ghArgs = ['issue', 'create', '--repo', String(args.repo), '--title', title, '--body', body];
       if (typeof args.label === 'string') ghArgs.push('--label', args.label);
@@ -138,12 +180,12 @@ export async function main(argv) {
         console.log(`gh ${ghArgs.map((a) => (a === '--body' ? a : shellQuote(a))).join(' ')}`);
         continue;
       }
-      const res = run('gh', ghArgs);
+      const res = exec('gh', ghArgs);
       console.log(res.stdout.trim());
       created++;
     }
     if (!args.yes) console.error(`Dry run: ${selected.length} issue(s) would be created. Add --yes to create them.`);
-    else console.error(`Created ${created} issue(s).`);
+    else console.error(`created ${created}, skipped ${selected.length - pending.length}`);
     return;
   }
 

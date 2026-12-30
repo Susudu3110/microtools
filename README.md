@@ -131,6 +131,12 @@ todo2issue . --create --repo me/proj --label todo        # dry-run: prints gh co
 todo2issue . --create --repo me/proj --label todo --yes  # actually creates issues via gh
 ```
 
+With `--create --yes`, todo2issue checks **open and closed** issue titles before creating
+anything (requires a GitHub CLI with `gh api --paginate --slurp`). Exact matches are
+skipped, including duplicates in the same run. Moving a comment to another line changes
+its title. The summary on stderr reports `created X, skipped Y`. Use `--force` to
+intentionally create duplicates. Dry runs print commands without contacting GitHub.
+
 Recognizes `TODO`, `FIXME`, `HACK`, `XXX`, plus inline owners (`TODO(alice): …` or trailing `(owner: bob)`), and limits with `--limit N`.
 
 ## contrast
