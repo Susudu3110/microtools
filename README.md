@@ -22,7 +22,7 @@ Every tool is plain Node.js (>= 18) with no runtime dependencies. No package man
 
 | Tool | What it does | Needs |
 |---|---|---|
-| [`srtkit`](#srtkit) | Shift, retime, clean, convert, and measure SRT/VTT subtitles | — |
+| [`srtkit`](#srtkit) | Shift, retime, split, clean, convert, and measure SRT/VTT subtitles | — |
 | [`words2caps`](#words2caps) | Turn word-level timings (Whisper, Kokoro, etc.) into readable caption lines | — |
 | [`contactsheet`](#contactsheet) | Build a labelled contact sheet from any video | ffmpeg |
 | [`loudnorm`](#loudnorm) | Measure and normalize loudness to -14 LUFS (two-pass) | ffmpeg |
@@ -45,11 +45,16 @@ Subtitle maintenance without opening an editor.
 srtkit shift subs.srt --by 1.5              # delay all cues by 1.5 s (negative shifts too)
 srtkit retime subs.srt --factor 1.05        # stretch timings by 5%
 srtkit clean subs.srt --in-place            # strip <i>/{\an8}, tidy spaces, fix overlaps
+srtkit split subs.srt --max-chars 42 --max-dur 3 > short.srt
 srtkit to-vtt subs.srt > subs.vtt
 srtkit stats subs.srt --json                # duration, chars/sec reading speed, longest cue
 ```
 
 `clean` drops empty and inverted cues, removes duplicates, trims overlaps, and renumbers. Everything reads from a file or `-` (stdin).
+
+`split` accepts either limit or both. It breaks plain text at spaces or line breaks and writes SRT. Each part gets a share of the original time proportional to its non-whitespace character count. For example, `go home` over three seconds becomes one second for `go` and two for `home` with `--max-chars 4`.
+
+Words are never cut in half, so a single word can exceed a limit. If there aren't enough milliseconds for all the parts, the original cue stays intact. For styled subtitles, run `clean` first to remove tags.
 
 ## words2caps
 

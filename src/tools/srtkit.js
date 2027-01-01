@@ -90,6 +90,56 @@ export function cleanCues(cues) {
   return out;
 }
 
+// Keep complete words. Whitespace counts towards the width, but not reading time.
+export function splitCues(cues, { maxChars, maxDur } = {}) {
+  if (maxChars === undefined && maxDur === undefined) fail('Provide --max-chars or --max-dur');
+  if (maxChars !== undefined && (!Number.isSafeInteger(maxChars) || maxChars < 1)) {
+    fail('--max-chars must be a positive integer');
+  }
+  if (maxDur !== undefined && (!Number.isFinite(maxDur) || maxDur < 0.001)) {
+    fail('--max-dur must be at least 0.001 seconds');
+  }
+  const limit = maxChars ?? Infinity;
+  const ms = maxDur === undefined ? Infinity : Math.round(maxDur * 1000);
+
+  return cues.flatMap((cue) => {
+    const { text } = cue;
+    const start = Math.round(cue.start * 1000);
+    const duration = Math.round(cue.end * 1000) - start;
+    if (duration <= 1 || (duration <= ms && [...text].length <= limit)) return [cue];
+
+    const words = [...text.matchAll(/\S+/gu)];
+    const sizes = words.map(([word]) => [...word].length);
+    const total = sizes.reduce((sum, n) => sum + n, 0);
+    const parts = [];
+    let weight = 0, width = 0, from = 0, to = 0;
+    for (const [i, match] of words.entries()) {
+      const next = width + (match.index - to) + sizes[i];
+      if (weight && (next > limit || (weight + sizes[i]) * duration > total * ms)) {
+        parts.push({ text: text.slice(from, to), weight });
+        weight = width = 0;
+      }
+      if (!weight) from = match.index;
+      width = weight ? next : sizes[i];
+      weight += sizes[i];
+      to = match.index + match[0].length;
+    }
+    if (!weight) return [cue];
+    parts.push({ text: text.slice(from, to), weight });
+    if (parts.length === 1 || parts.length > duration) return [cue];
+
+    // Round cumulative offsets once. Leave at least 1 ms for every remaining part.
+    let used = 0, offset = 0;
+    return parts.map((part, i) => {
+      used += part.weight;
+      const begin = offset;
+      const target = Math.round(duration * used / total);
+      offset = Math.max(begin + 1, Math.min(target, duration - (parts.length - i - 1)));
+      return { ...cue, text: part.text, start: (start + begin) / 1000, end: (start + offset) / 1000 };
+    });
+  });
+}
+
 export function cueStats(cues) {
   if (!cues.length) {
     return { cues: 0, start: 0, end: 0, duration: 0, totalChars: 0, charsPerSecond: 0, avgCue: 0, longestCue: 0, readingWarning: false };
@@ -120,6 +170,7 @@ Usage:
   srtkit shift <file|-> --by <seconds>     shift every cue (negative values allowed)
   srtkit retime <file|-> --factor <n>      speed/slow timings by a factor
   srtkit clean <file|->                    strip styling, tidy spacing, fix overlaps
+  srtkit split <file|-> --max-chars 42 --max-dur 3   split at words (either limit, duration in seconds)
   srtkit to-vtt <file|->                   convert SRT to WebVTT
   srtkit to-srt <file|->                   convert VTT to SRT
   srtkit stats <file|-> [--json]           duration, chars/sec reading speed, longest cue
@@ -162,6 +213,15 @@ export async function main(argv) {
       const cleaned = cleanCues(cues);
       out = serializeSrt(cleaned);
       summary = `Cleaned ${cues.length} cues → ${cleaned.length}`;
+      break;
+    }
+    case 'split': {
+      const parts = splitCues(cues, {
+        maxChars: args['max-chars'] === undefined ? undefined : numberOption(args['max-chars'], 'max-chars'),
+        maxDur: args['max-dur'] === undefined ? undefined : numberOption(args['max-dur'], 'max-dur'),
+      });
+      out = serializeSrt(parts);
+      summary = `Split ${cues.length} cues → ${parts.length}`;
       break;
     }
     case 'to-vtt': {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseSubs, serializeSrt, serializeVtt, shiftCues, retimeCues, cleanCues, cueStats,
+  parseSubs, serializeSrt, serializeVtt, shiftCues, retimeCues, cleanCues, splitCues, cueStats,
 } from '../src/tools/srtkit.js';
 
 const SRT = `1
@@ -55,6 +55,51 @@ test('serializers produce valid SRT and VTT', () => {
   assert.equal(srt, '1\n00:00:01,000 --> 00:00:02,500\nHi\nthere\n');
   const vtt = serializeVtt(cues);
   assert.match(vtt, /^WEBVTT\n\n1\n00:00:01\.000 --> 00:00:02\.500\nHi\nthere\n/);
+});
+
+test('splitCues keeps whole words and gives a longer caption more time', () => {
+  const cue = Object.freeze({ start: 1, end: 6, text: 'aa bb\ncccccc' });
+  const parts = splitCues([cue], { maxChars: 6 });
+  assert.deepEqual(parts, [
+    { start: 1, end: 3, text: 'aa bb' },
+    { start: 3, end: 6, text: 'cccccc' },
+  ]);
+  assert.deepEqual(parseSubs(serializeSrt(parts)), parts);
+});
+
+test('splitCues can limit duration alone and share millisecond boundaries', () => {
+  const cue = { start: 0.1, end: 4.101, text: 'one two six' };
+  const parts = splitCues([cue], { maxDur: 2 });
+  assert.deepEqual(parts, [
+    { start: 0.1, end: 1.434, text: 'one' },
+    { start: 1.434, end: 2.767, text: 'two' },
+    { start: 2.767, end: 4.101, text: 'six' },
+  ]);
+  assert.deepEqual(parseSubs(serializeVtt(parts)), parts);
+});
+
+test('splitCues leaves compliant cues and indivisible words alone', () => {
+  const opts = { maxChars: 5, maxDur: 3 };
+  const cues = [
+    { start: 0, end: 3, text: 'ab\ncd' },
+    { start: 4, end: 9, text: 'unbroken' },
+    { start: 9, end: 9.001, text: 'no room' },
+  ];
+  assert.deepEqual(splitCues(cues, opts), cues);
+  assert.deepEqual(splitCues([], opts), []);
+});
+
+test('splitCues honors both limits without splitting an emoji or normalizing spaces', () => {
+  const cue = { start: 1, end: 5, text: '🙂  a bb c d' };
+  const result = splitCues([cue], { maxChars: 4, maxDur: 1.9 });
+  assert.deepEqual(result.map((c) => c.text), ['🙂  a', 'bb', 'c d']);
+  assert.equal(result.at(-1).end, 5);
+});
+
+test('splitCues refuses missing, fractional character and invalid time limits', () => {
+  for (const opts of [{}, { maxChars: 0 }, { maxChars: 2.5 }, { maxDur: -1 }, { maxDur: NaN }]) {
+    assert.throws(() => splitCues([], opts), /--max-/);
+  }
 });
 
 test('cueStats computes reading speed', () => {
