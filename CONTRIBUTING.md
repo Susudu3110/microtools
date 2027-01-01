@@ -38,10 +38,10 @@ If you want to build something bigger (a new tool or a breaking CLI change), ope
 
 1. `src/tools/<name>.js` — exported helpers + `main(argv)` + `help()`
 2. `bin/<name>.js` — shebang + `import { main }` + error handler (copy any existing bin)
-3. Add the bin to `"bin"` in `package.json`
-4. Add `<name>` to the dispatcher list in `bin/microtools.js`
-5. `tests/<name>.test.js` — unit tests for the helpers; add to `tests/smoke.test.js` if it takes no required args
-6. Add a tool-table row, a section, and an example to `README.md`
+3. Add `[name, 'One-line description']` to the right category in `src/manifest.js` (this drives the dispatcher, tests, and install script)
+4. Add `"<name>": "bin/<name>.js"` to `"bin"` in `package.json`
+5. Add tests for the helpers and CLI (add to the matching `tests/batch-*.test.js` or a new test file)
+6. Add a tool-table row and an example to `README.md`
 
 ## Pull requests
 

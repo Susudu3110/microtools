@@ -1,12 +1,12 @@
 # microtools
 
-**12 tiny, zero-dependency CLI tools for video creators and developers.** One install, no bloat, no telemetry, no config files.
+**100 tiny, zero-dependency CLI tools for video creators, developers and everyday terminal work.** One install, no bloat, no telemetry, no config files.
 
-Built for the "I just need to do this one thing right now" moments: shift subtitles, turn word timings into captions, make a contact sheet, hit -14 LUFS, strip EXIF, crop to 9:16, sync `.env.example`, turn TODOs into issues, check color contrast, find dead air, draw platform safe zones, and generate YouTube chapters.
+Built for the "I just need to do this one thing right now" moments: shift subtitles, turn word timings into captions, make a contact sheet, hit -14 LUFS, strip EXIF, crop to 9:16, sync `.env.example`, turn TODOs into issues, check color contrast, find dead air, draw platform safe zones, convert JSON/CSV, clean text, generate docs, inspect files, and much more.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Susudu3110/microtools/main/install.sh | sh
-microtools list                   # see all tools
+microtools list                   # see all 100 tools
 microtools srtkit --help          # per-tool help
 ```
 
@@ -20,22 +20,209 @@ Every tool is plain Node.js (>= 18) with no runtime dependencies. No package man
 
 ## Tools
 
+Run any tool with `--help` for the full option list. Tools marked **ffmpeg** need `ffmpeg`/`ffprobe` on your PATH; everything else works with Node alone.
+
+### Video & audio (25)
+
 | Tool | What it does | Needs |
 |---|---|---|
-| [`srtkit`](#srtkit) | Shift, retime, clean, convert, and measure SRT/VTT subtitles | — |
-| [`words2caps`](#words2caps) | Turn word-level timings (Whisper, Kokoro, etc.) into readable caption lines | — |
+| [`srtkit`](#srtkit) | Shift, retime, clean, convert and measure SRT/VTT subtitles | — |
+| [`words2caps`](#words2caps) | Turn word-level timings into readable caption lines | — |
 | [`contactsheet`](#contactsheet) | Build a labelled contact sheet from any video | ffmpeg |
-| [`loudnorm`](#loudnorm) | Measure and normalize loudness to -14 LUFS (two-pass) | ffmpeg |
-| [`stripmeta`](#stripmeta) | Remove EXIF/GPS/encoder metadata from images, audio, video | ffmpeg |
-| [`cropfit`](#cropfit) | Crop or letterbox to 9:16, 1:1, 16:9, or any ratio | ffmpeg |
-| [`envdoc`](#envdoc) | Find undocumented/unused env vars and sync `.env.example` | — |
-| [`todo2issue`](#todo2issue) | Scan TODO/FIXME comments → report or GitHub issues | — (gh for `--create`) |
-| [`contrast`](#contrast) | WCAG contrast checker with nearest-passing-color suggestions | — |
-| [`deadair`](#deadair) | Detect silences and get an ffmpeg filter to squeeze them | ffmpeg |
-| [`safezone`](#safezone) | Generate SVG overlays for Shorts/TikTok/Reels UI safe zones | — |
-| [`chapters`](#chapters) | Generate valid YouTube chapters from SRT/VTT/word timings | — |
+| [`loudnorm`](#loudnorm) | Measure and normalize audio loudness to -14 LUFS | ffmpeg |
+| [`stripmeta`](#stripmeta) | Remove EXIF/GPS/encoder metadata from media files | ffmpeg |
+| [`cropfit`](#cropfit) | Crop or pad media to 9:16, 1:1, 16:9 or any ratio | ffmpeg |
+| [`deadair`](#deadair) | Detect silent gaps and output an ffmpeg filter | ffmpeg |
+| [`safezone`](#safezone) | Generate SVG safe-zone overlays for Shorts, TikTok and Reels | — |
+| [`chapters`](#chapters) | Generate YouTube chapters from subtitles or word timings | — |
+| `framegrab` | Extract a single frame from a video at a timestamp | ffmpeg |
+| `gif` | Convert a clip from a video into an optimized GIF | ffmpeg |
+| `trimclip` | Trim audio or video to a start/end range or duration | ffmpeg |
+| `concat` | Join media files with the same codecs | ffmpeg |
+| `extractaudio` | Extract the audio track from a video | ffmpeg |
+| `mute` | Remove the audio track from a video without re-encoding | ffmpeg |
+| `resize` | Scale a video or image while keeping aspect ratio | ffmpeg |
+| `waveform` | Render an audio waveform PNG from a media file | ffmpeg |
+| `loopclip` | Repeat a video or audio clip N times | ffmpeg |
+| `speed` | Change the playback speed of audio or video | ffmpeg |
+| `burnsubs` | Burn an SRT/VTT subtitle file into a video | ffmpeg |
+| `mediaprobe` | Show duration, resolution, codecs and bitrate | ffprobe |
+| `imgconvert` | Convert images between formats with ffmpeg | ffmpeg |
+| `srt2txt` | Extract plain text from SRT or VTT subtitles | — |
+| `srtmerge` | Concatenate subtitle files onto one timeline | — |
+| `bitrate` | Calculate video bitrate for a target size or estimate file size | — |
 
-Run any tool with `--help` for the full option list.
+### Data & encoding (23)
+
+| Tool | What it does | Needs |
+|---|---|---|
+| `jsonfmt` | Format or minify JSON and report parse errors | — |
+| `jsonget` | Read a value from JSON with a path like `users[0].name` | — |
+| `jsonkeys` | List or summarize keys in a JSON document | — |
+| `json2csv` | Convert a JSON array of objects to CSV | — |
+| `csv2json` | Convert CSV rows to JSON objects or arrays | — |
+| `csv2md` | Render CSV data as a Markdown table | — |
+| `jsonl` | Inspect, filter, format and convert JSON Lines | — |
+| `jsonmerge` | Deep-merge JSON files, later values win | — |
+| `jsondiff` | Show added, removed and changed paths between JSON files | — |
+| `csvstats` | Summarize numeric columns, empties and unique values in CSV | — |
+| `b64` | Base64 encode or decode files, text or stdin | — |
+| `urlcode` | Percent-encode or decode URL text | — |
+| `htmlcode` | Escape or unescape HTML entities | — |
+| `hexcode` | Convert text to hexadecimal bytes and back | — |
+| `numbase` | Convert integers between binary, octal, decimal and hex | — |
+| `roman` | Convert between Roman numerals and numbers | — |
+| `tstamp` | Parse and convert timestamps and dates | — |
+| `duration` | Convert human durations to seconds and back | — |
+| `colorconv` | Convert colors between hex, RGB and HSL | — |
+| `crc32` | Compute CRC-32 checksums of files or stdin | — |
+| `hashsum` | Hash files or stdin with sha256/sha1/md5/sha512 | — |
+| `numwords` | Convert an integer into English words | — |
+| `charinfo` | Inspect Unicode code points, UTF-8 bytes and entities | — |
+
+### Text (16)
+
+| Tool | What it does | Needs |
+|---|---|---|
+| `slug` | Turn text into URL-safe slugs | — |
+| `case` | Convert text between camel, snake, kebab, title and other cases | — |
+| `trimtext` | Trim whitespace, trailing spaces or blank lines | — |
+| `dedupe` | Remove duplicate lines while keeping the first occurrence | — |
+| `sortlines` | Sort lines alphabetically, numerically or by length | — |
+| `wrap` | Wrap long lines to a maximum width | — |
+| `unwrap` | Join wrapped lines into paragraphs | — |
+| `indent` | Indent or dedent lines of text | — |
+| `tabs` | Convert spaces to tabs or tabs to spaces | — |
+| `stripansi` | Strip ANSI color and cursor escape codes from text | — |
+| `lorem` | Generate lorem ipsum placeholder words and paragraphs | — |
+| `wordfreq` | Count word frequencies in text | — |
+| `wordcount` | Count words, lines, characters and reading time | — |
+| `reverse` | Reverse lines, characters or words | — |
+| `findemails` | Extract email addresses from text or files | — |
+| `findurls` | Extract URLs from text or files | — |
+
+### Web & development (12)
+
+| Tool | What it does | Needs |
+|---|---|---|
+| `urlinfo` | Parse a URL into scheme, host, path, query and fragment | — |
+| `ipcalc` | IPv4 CIDR network calculator | — |
+| `httpstatus` | Explain an HTTP status code | — |
+| `mime` | Look up the MIME type for a file extension | — |
+| `semver` | Validate, compare, parse and bump semantic versions | — |
+| `regex-test` | Test a regular expression against text | — |
+| `regex-escape` | Escape regex metacharacters in text | — |
+| `cron` | Explain a 5-field cron expression | — |
+| `passgen` | Generate random passwords securely | — |
+| `uuidgen` | Generate random UUID v4 values | — |
+| `shuffle` | Randomly shuffle lines or pick a few | — |
+| `commitlint` | Validate Conventional Commit messages | — |
+
+### Docs & repository (10)
+
+| Tool | What it does | Needs |
+|---|---|---|
+| [`envdoc`](#envdoc) | Find undocumented/unused env vars and sync `.env.example` | — |
+| [`todo2issue`](#todo2issue) | Scan TODO/FIXME comments and file them as GitHub issues | — (`gh` for `--create`) |
+| `mdtoc` | Generate a Markdown table of contents from headings | — |
+| `mdlink` | List or check links in Markdown | — |
+| `mdtable` | Align and format Markdown tables | — |
+| `mdcount` | Count words, links and reading time in Markdown | — |
+| `license` | Print a standard open-source license text | — |
+| `gitignore` | Generate `.gitignore` files for common stacks | — |
+| `editorconfig` | Generate a sensible `.editorconfig` file | — |
+| `changelog` | Generate a Markdown changelog from git commits | — |
+
+### Files & system (7)
+
+| Tool | What it does | Needs |
+|---|---|---|
+| `tree` | Print a directory tree | — |
+| `findbig` | Find the largest files under a directory | — |
+| `findempty` | Find empty files and directories | — |
+| `countfiles` | Count files by extension | — |
+| `dupes` | Find duplicate files by content hash | — |
+| `perms` | Explain chmod permission modes | — |
+| `bytes` | Parse and humanize byte sizes | — |
+
+### Utilities (7)
+
+| Tool | What it does | Needs |
+|---|---|---|
+| [`contrast`](#contrast) | WCAG color-contrast checker with nearest-passing suggestions | — |
+| `unitconv` | Convert lengths, weights, temperatures, data sizes and time | — |
+| `percent` | Percentage, share and percent-change calculators | — |
+| `tz` | Show a moment across IANA time zones | — |
+| `luhn` | Validate numbers and generate Luhn check digits | — |
+| `table` | Render JSON or CSV data as an ASCII table | — |
+| `serve` | Minimal static file HTTP server | — |
+
+### Quick examples
+
+```bash
+# video & audio
+mediaprobe clip.mp4 --json
+framegrab clip.mp4 --time 3.5 --out thumb.jpg
+gif clip.mp4 --duration 4 --fps 12 --width 480 --out preview.gif
+trimclip clip.mp4 --start 5 --duration 10 --out cut.mp4
+concat --out joined.mp4 part1.mp4 part2.mp4
+extractaudio clip.mp4 --format mp3 --out audio.mp3
+mute clip.mp4 --out muted.mp4
+resize clip.mp4 --width 720 --out small.mp4
+waveform audio.wav --out wave.png
+speed clip.mp4 --factor 1.5 --out fast.mp4
+burnsubs clip.mp4 subs.srt --out captioned.mp4
+bitrate --duration 5m --size 700MB
+
+# data & encoding
+jsonfmt data.json --minify --sort-keys
+jsonget "users[0].email" < data.json
+csv2json data.csv --typed
+json2csv data.json
+csv2md data.csv
+curl -s api.example.com/items | jsonl --to-array
+echo "hello" | b64
+echo "hello" | hashsum
+echo "hello" | crc32
+
+# text
+slug "Hello, World!"
+case snake "helloWorld"
+notes.txt | trimtext --trailing
+sortlines file.txt --numeric --reverse
+findemails README.md
+findurls page.html
+
+# web & dev
+urlinfo "https://example.com/a?x=1#top"
+ipcalc 192.168.1.10/24
+cron "*/15 9-17 * * mon-fri"
+passgen --length 24
+uuidgen --count 3
+semver bump 1.2.3 minor
+commitlint < commit-msg.txt
+
+# docs & repository
+mdtoc < README.md
+mdlink README.md --check
+license mit --holder "Jane Doe"
+gitignore node python > .gitignore
+editorconfig --indent 2 > .editorconfig
+changelog . --version v1.2.0
+
+# files & utilities
+tree . --depth 2
+findbig ~/Downloads --count 10
+dupes ~/Pictures
+perms 4755
+bytes 1.5GiB
+unitconv 10 km --to mi
+percent --change 100 125
+tz --at 2027-01-01T12:00:00Z --to UTC,Asia/Kolkata
+luhn --generate 7992739871
+table < data.json
+serve ./public --port 8080
+```
 
 ## srtkit
 
@@ -193,11 +380,11 @@ Rules enforced: first chapter at `0:00`, at least 3 chapters, every chapter ≥ 
 ## Install options
 
 ```bash
-# one-liner installer (installs all 13 commands into ~/.local/bin)
+# one-liner installer (installs all 101 commands into ~/.local/bin)
 curl -fsSL https://raw.githubusercontent.com/Susudu3110/microtools/main/install.sh | sh
 
 # custom prefix or version
-PREFIX=/usr/local VERSION=v0.1.0 sh install.sh
+PREFIX=/usr/local VERSION=v0.2.0 sh install.sh
 
 # Homebrew (macOS)
 brew install Susudu3110/tap/microtools
@@ -208,16 +395,16 @@ cd microtools
 node bin/srtkit.js --help
 
 # direct release tarball
-curl -fsSL https://github.com/Susudu3110/microtools/releases/download/v0.1.0/microtools-cli-0.1.0.tar.gz | tar -xz
+curl -fsSL https://github.com/Susudu3110/microtools/releases/download/v0.2.0/microtools-cli-0.2.0.tar.gz | tar -xz
 ```
 
 ## Development
 
 ```bash
-node --test tests/*.test.js   # 58 tests, zero dependencies; ffmpeg test auto-skips without ffmpeg
+node --test tests/*.test.js   # 138 tests, zero dependencies; ffmpeg tests auto-skip without ffmpeg
 ```
 
-The codebase is small on purpose: `src/util.js` (arg parsing, timestamps, file walking, process runner), one file per tool in `src/tools/`, thin wrappers in `bin/`, and a matching test file in `tests/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for good first issues and PR expectations.
+The codebase is small on purpose: `src/util.js` (arg parsing, timestamps, file walking, process runner), `src/csv.js` + `src/media.js` (shared helpers), one file per tool in `src/tools/`, thin wrappers in `bin/`, a single source of truth for the tool list in `src/manifest.js`, and grouped test files in `tests/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for good first issues and PR expectations.
 
 ## License
 

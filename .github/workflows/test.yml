@@ -23,16 +23,19 @@ jobs:
         run: npm test
       - name: Smoke-test CLI entry points
         run: |
-          node bin/microtools.js list
-          for t in srtkit words2caps contactsheet loudnorm stripmeta cropfit envdoc todo2issue contrast deadair safezone chapters; do
-            node "bin/$t.js" --help >/dev/null
+          node bin/microtools.js list >/dev/null
+          for f in bin/*.js; do
+            node "$f" --help >/dev/null
           done
       - name: Verify packed npm tarball exposes all CLI bins
         run: |
           npm pack
           npm install -g ./microtools-cli-*.tgz --prefix "$RUNNER_TEMP/npmtest"
-          for t in microtools srtkit words2caps contactsheet loudnorm stripmeta cropfit envdoc todo2issue contrast deadair safezone chapters; do
-            test -x "$RUNNER_TEMP/npmtest/bin/$t" || { echo "missing bin after npm install: $t"; exit 1; }
+          expected=$(node bin/microtools.js list | wc -l)
+          actual=$(ls "$RUNNER_TEMP/npmtest/bin" | wc -l)
+          test "$actual" -eq $((expected + 1)) || { echo "expected $((expected + 1)) bins, found $actual"; exit 1; }
+          for b in "$RUNNER_TEMP/npmtest/bin"/*; do
+            test -x "$b" || { echo "bin not executable: $b"; exit 1; }
           done
-          "$RUNNER_TEMP/npmtest/bin/microtools" list
+          "$RUNNER_TEMP/npmtest/bin/microtools" list >/dev/null
           "$RUNNER_TEMP/npmtest/bin/srtkit" --help >/dev/null

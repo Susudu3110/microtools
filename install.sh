@@ -4,13 +4,12 @@
 #   curl -fsSL https://raw.githubusercontent.com/Susudu3110/microtools/main/install.sh | sh
 # Options (env vars):
 #   PREFIX=/usr/local        install prefix (default: $HOME/.local)
-#   VERSION=v0.1.0           release tag to install (default: latest)
+#   VERSION=v0.2.0           release tag to install (default: latest)
 set -eu
 
 REPO="Susudu3110/microtools"
-VERSION="${VERSION:-v0.1.0}"
+VERSION="${VERSION:-v0.2.0}"
 PREFIX="${PREFIX:-$HOME/.local}"
-TOOLS="microtools srtkit words2caps contactsheet loudnorm stripmeta cropfit envdoc todo2issue contrast deadair safezone chapters"
 
 if ! command -v node >/dev/null 2>&1; then
   echo "error: node >= 18 is required but was not found in PATH" >&2
@@ -44,7 +43,8 @@ rm -rf "$LIB"
 mkdir -p "$LIB" "$PREFIX/bin"
 cp -R "$SRC/." "$LIB/"
 
-for tool in $TOOLS; do
+for src in "$LIB"/bin/*.js; do
+  tool=$(basename "$src" .js)
   cat > "$PREFIX/bin/$tool" <<EOF
 #!/bin/sh
 exec node "$LIB/bin/$tool.js" "\$@"

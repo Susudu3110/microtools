@@ -118,6 +118,19 @@ export async function readInput(file) {
   return fs.readFileSync(file, 'utf8');
 }
 
+/** Read stdin for '-'/nothing, else read a file when it exists or treat the arg as literal text. */
+export async function readTextOrFile(arg) {
+  if (!arg || arg === '-') return readStdin();
+  if (fs.existsSync(arg) && fs.statSync(arg).isFile()) return fs.readFileSync(arg, 'utf8');
+  return String(arg);
+}
+
+/** Write text to stdout, ensuring a single trailing newline without doubling it. */
+export function writeText(text) {
+  const s = String(text);
+  process.stdout.write(s.endsWith('\n') ? s : `${s}\n`);
+}
+
 export const SKIP_DIRS = new Set([
   '.git', 'node_modules', 'dist', 'build', 'out', 'coverage', '.next', '.nuxt',
   'vendor', '.venv', 'venv', '__pycache__', '.idea', '.vscode', '.cache', 'target',
