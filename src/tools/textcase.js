@@ -29,17 +29,17 @@ export function convertCase(input, style) {
 export const STYLES = ['camel', 'pascal', 'snake', 'kebab', 'dot', 'const', 'title', 'sentence'];
 
 export function help() {
-  return `case — convert text between naming styles
+  return `textcase — convert text between naming styles
 
 Usage:
-  case <style> [text|file|-]
+  textcase <style> [text|file|-]
 
 Styles: ${STYLES.join(', ')}
 
 Examples:
-  echo "hello world" | case snake
-  case camel "user profile id"
-  case kebab "HTTPServerConfig"`;
+  echo "hello world" | textcase snake
+  textcase camel "user profile id"
+  textcase kebab "HTTPServerConfig"`;
 }
 
 export async function main(argv) {

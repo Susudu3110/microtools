@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { slugify } from '../src/tools/slug.js';
-import { convertCase, splitWords } from '../src/tools/case.js';
+import { convertCase, splitWords } from '../src/tools/textcase.js';
 import { trimText } from '../src/tools/trimtext.js';
 import { dedupeLines } from '../src/tools/dedupe.js';
 import { sortLines } from '../src/tools/sortlines.js';
@@ -45,7 +45,7 @@ test('convertCase covers all styles and camel splitting', () => {
   assert.equal(convertCase('hello world', 'title'), 'Hello World');
   assert.equal(convertCase('hello world', 'sentence'), 'Hello world');
   assert.throws(() => convertCase('x', 'unknown'));
-  const res = runBin('case', ['kebab', 'HTTPServerConfig']);
+  const res = runBin('textcase', ['kebab', 'HTTPServerConfig']);
   assert.equal(res.stdout.trim(), 'http-server-config');
 });
 

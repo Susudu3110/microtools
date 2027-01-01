@@ -4,7 +4,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/Susudu3110/microtools/main/install.sh | sh
 # Options (env vars):
 #   PREFIX=/usr/local        install prefix (default: $HOME/.local)
-#   VERSION=v0.2.0           release tag to install (default: latest)
+#   VERSION=v0.2.1           release tag to install (default: latest)
 set -eu
 
 REPO="Susudu3110/microtools"

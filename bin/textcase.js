@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { main } from '../src/tools/case.js';
+import { main } from '../src/tools/textcase.js';
 
 main(process.argv.slice(2)).catch((err) => {
   console.error(err.message);

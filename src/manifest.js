@@ -1,4 +1,4 @@
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 export const CATEGORIES = [
   {
@@ -63,7 +63,7 @@ export const CATEGORIES = [
     name: 'Text',
     tools: [
       ['slug', 'Turn text into URL-safe slugs'],
-      ['case', 'Convert text between camel, snake, kebab, title and other cases'],
+      ['textcase', 'Convert text between camel, snake, kebab, title and other cases'],
       ['trimtext', 'Trim whitespace, trailing spaces or blank lines'],
       ['dedupe', 'Remove duplicate lines while keeping the first occurrence'],
       ['sortlines', 'Sort lines alphabetically, numerically or by length'],

@@ -1,6 +1,6 @@
 {
   "name": "microtools-cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "100 tiny zero-dependency CLI tools for video creators, developers and everyday file/text/data tasks: captions, media, JSON/CSV, text, docs, checksums and more.",
   "type": "module",
   "license": "MIT",
@@ -58,7 +58,7 @@
     "numwords": "bin/numwords.js",
     "charinfo": "bin/charinfo.js",
     "slug": "bin/slug.js",
-    "case": "bin/case.js",
+    "textcase": "bin/textcase.js",
     "trimtext": "bin/trimtext.js",
     "dedupe": "bin/dedupe.js",
     "sortlines": "bin/sortlines.js",
