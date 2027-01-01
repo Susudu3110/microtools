@@ -5,12 +5,18 @@
 Built for the "I just need to do this one thing right now" moments: shift subtitles, turn word timings into captions, make a contact sheet, hit -14 LUFS, strip EXIF, crop to 9:16, sync `.env.example`, turn TODOs into issues, check color contrast, find dead air, draw platform safe zones, and generate YouTube chapters.
 
 ```bash
-npm install -g microtools-cli     # or run any tool with: npx microtools-cli <tool>
+curl -fsSL https://raw.githubusercontent.com/Susudu3110/microtools/main/install.sh | sh
 microtools list                   # see all tools
 microtools srtkit --help          # per-tool help
 ```
 
-No npm? Clone the repo and run `node bin/<tool>.js` directly — every tool is plain Node.js (>= 18) with no runtime dependencies.
+Or on macOS with Homebrew:
+
+```bash
+brew install Susudu3110/tap/microtools
+```
+
+Every tool is plain Node.js (>= 18) with no runtime dependencies. No package manager required — you can also clone the repo and run `node bin/<tool>.js` directly.
 
 ## Tools
 
@@ -187,24 +193,28 @@ Rules enforced: first chapter at `0:00`, at least 3 chapters, every chapter ≥ 
 ## Install options
 
 ```bash
-# global install
-npm install -g microtools-cli
+# one-liner installer (installs all 13 commands into ~/.local/bin)
+curl -fsSL https://raw.githubusercontent.com/Susudu3110/microtools/main/install.sh | sh
 
-# per-project dev dependency
-npm install --save-dev microtools-cli
-npx microtools chapters captions.srt
+# custom prefix or version
+PREFIX=/usr/local VERSION=v0.1.0 sh install.sh
+
+# Homebrew (macOS)
+brew install Susudu3110/tap/microtools
 
 # from source, no install
 git clone https://github.com/Susudu3110/microtools.git
 cd microtools
 node bin/srtkit.js --help
-npm link          # optional: expose all commands on PATH
+
+# direct release tarball
+curl -fsSL https://github.com/Susudu3110/microtools/releases/download/v0.1.0/microtools-cli-0.1.0.tar.gz | tar -xz
 ```
 
 ## Development
 
 ```bash
-npm test          # 58 tests, zero dependencies; ffmpeg integration test auto-skips without ffmpeg
+node --test tests/*.test.js   # 58 tests, zero dependencies; ffmpeg test auto-skips without ffmpeg
 ```
 
 The codebase is small on purpose: `src/util.js` (arg parsing, timestamps, file walking, process runner), one file per tool in `src/tools/`, thin wrappers in `bin/`, and a matching test file in `tests/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for good first issues and PR expectations.
