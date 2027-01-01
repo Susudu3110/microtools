@@ -384,7 +384,7 @@ Rules enforced: first chapter at `0:00`, at least 3 chapters, every chapter ≥ 
 curl -fsSL https://raw.githubusercontent.com/Susudu3110/microtools/main/install.sh | sh
 
 # custom prefix or version
-PREFIX=/usr/local VERSION=v0.2.0 sh install.sh
+PREFIX=/usr/local VERSION=v0.2.1 sh install.sh
 
 # Homebrew (macOS)
 brew install Susudu3110/tap/microtools
@@ -395,7 +395,7 @@ cd microtools
 node bin/srtkit.js --help
 
 # direct release tarball
-curl -fsSL https://github.com/Susudu3110/microtools/releases/download/v0.2.0/microtools-cli-0.2.0.tar.gz | tar -xz
+curl -fsSL https://github.com/Susudu3110/microtools/releases/download/v0.2.1/microtools-cli-0.2.1.tar.gz | tar -xz
 ```
 
 ## Development
