@@ -8,7 +8,7 @@
 set -eu
 
 REPO="Susudu3110/microtools"
-VERSION="${VERSION:-v0.2.0}"
+VERSION="${VERSION:-v0.2.1}"
 PREFIX="${PREFIX:-$HOME/.local}"
 
 if ! command -v node >/dev/null 2>&1; then
