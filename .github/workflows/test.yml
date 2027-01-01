@@ -27,3 +27,12 @@ jobs:
           for t in srtkit words2caps contactsheet loudnorm stripmeta cropfit envdoc todo2issue contrast deadair safezone chapters; do
             node "bin/$t.js" --help >/dev/null
           done
+      - name: Verify packed npm tarball exposes all CLI bins
+        run: |
+          npm pack
+          npm install -g ./microtools-cli-*.tgz --prefix "$RUNNER_TEMP/npmtest"
+          for t in microtools srtkit words2caps contactsheet loudnorm stripmeta cropfit envdoc todo2issue contrast deadair safezone chapters; do
+            test -x "$RUNNER_TEMP/npmtest/bin/$t" || { echo "missing bin after npm install: $t"; exit 1; }
+          done
+          "$RUNNER_TEMP/npmtest/bin/microtools" list
+          "$RUNNER_TEMP/npmtest/bin/srtkit" --help >/dev/null

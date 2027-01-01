@@ -8,19 +8,19 @@
     "node": ">=18"
   },
   "bin": {
-    "microtools": "./bin/microtools.js",
-    "srtkit": "./bin/srtkit.js",
-    "words2caps": "./bin/words2caps.js",
-    "contactsheet": "./bin/contactsheet.js",
-    "loudnorm": "./bin/loudnorm.js",
-    "stripmeta": "./bin/stripmeta.js",
-    "cropfit": "./bin/cropfit.js",
-    "envdoc": "./bin/envdoc.js",
-    "todo2issue": "./bin/todo2issue.js",
-    "contrast": "./bin/contrast.js",
-    "deadair": "./bin/deadair.js",
-    "safezone": "./bin/safezone.js",
-    "chapters": "./bin/chapters.js"
+    "microtools": "bin/microtools.js",
+    "srtkit": "bin/srtkit.js",
+    "words2caps": "bin/words2caps.js",
+    "contactsheet": "bin/contactsheet.js",
+    "loudnorm": "bin/loudnorm.js",
+    "stripmeta": "bin/stripmeta.js",
+    "cropfit": "bin/cropfit.js",
+    "envdoc": "bin/envdoc.js",
+    "todo2issue": "bin/todo2issue.js",
+    "contrast": "bin/contrast.js",
+    "deadair": "bin/deadair.js",
+    "safezone": "bin/safezone.js",
+    "chapters": "bin/chapters.js"
   },
   "files": [
     "bin",
@@ -29,7 +29,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "prepublishOnly": "npm test"
   },
   "keywords": [
     "cli",
